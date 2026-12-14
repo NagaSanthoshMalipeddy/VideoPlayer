@@ -179,6 +179,7 @@ function buildMenu() {
         { type: 'separator' },
         { label: 'Next Sound Mode', accelerator: 'Shift+M', registerAccelerator: false, click: cmd('soundMode') },
         { label: 'Audio Effects...', accelerator: 'CmdOrCtrl+Shift+E', click: cmd('panel', 'afx') },
+        { label: 'Voice Tuner...', accelerator: 'CmdOrCtrl+Shift+V', click: cmd('panel', 'voice') },
         { type: 'separator' },
         { label: 'Equalizer...', accelerator: 'CmdOrCtrl+E', click: cmd('panel', 'eq') }
       ]
@@ -396,6 +397,22 @@ ipcMain.handle('save-snapshot', async (_e, { dataUrl, name }) => {
   const file = path.join(dir, `${name}-${new Date().toISOString().replace(/[:.]/g, '-')}.png`);
   fs.writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'));
   return file;
+});
+ipcMain.handle('save-voice', async (_e, { name, wav }) => {
+  const r = await dialog.showSaveDialog(win, {
+    title: 'Save tuned voice as a new file',
+    defaultPath: path.basename(name) + '.wav',
+    filters: [{ name: 'WAV audio', extensions: ['wav'] }]
+  });
+  if (r.canceled || !r.filePath) return null;
+  const file = ext(r.filePath) === 'wav' ? r.filePath : r.filePath + '.wav';
+  try {
+    await fs.promises.writeFile(file, Buffer.from(wav), { flag: 'wx' });
+  } catch (err) {
+    if (err.code === 'EEXIST') return { error: 'File already exists. Choose a new name to keep both recordings.' };
+    throw err;
+  }
+  return { file };
 });
 ipcMain.handle('save-playlist', async (_e, items) => {
   const r = await dialog.showSaveDialog(win, { title: 'Save Playlist', defaultPath: 'playlist.m3u', filters: [{ name: 'M3U Playlist', extensions: ['m3u'] }] });

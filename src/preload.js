@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('nova', {
   thumbGet: (paths) => ipcRenderer.invoke('thumb-get', paths),
   thumbSave: (p, dataUrl) => ipcRenderer.invoke('thumb-save', { path: p, dataUrl }),
   saveSnapshot: (dataUrl, name) => ipcRenderer.invoke('save-snapshot', { dataUrl, name }),
+  saveVoice: (name, wav) => ipcRenderer.invoke('save-voice', { name, wav }),
   savePlaylist: (items) => ipcRenderer.invoke('save-playlist', items),
   setTitle: (t) => ipcRenderer.invoke('set-title', t),
   fullscreen: (on) => ipcRenderer.invoke('fullscreen', on),

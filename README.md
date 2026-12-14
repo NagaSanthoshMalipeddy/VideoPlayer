@@ -41,6 +41,7 @@ The **Release** GitHub Action builds the installer and portable exe on Windows a
 | Resume | Remembers where you stopped in every file (over 1 min) and resumes there; recent-media list on the start screen |
 | Playlist | Side panel, double-click to play, drag to reorder, multi-select + Delete, search, sort, durations, save as `.m3u` |
 | Audio | Volume up to 200 % with limiter, mute, 10-band equalizer with preamp and VLC presets, spectrum visualizer + cone art for audio-only files |
+| Voice Tuner | Preview funny voices, adjust pitch, robot and echo, and save a new WAV without changing the recording's duration |
 | Sound modes | Standard / Movie / Music / Voice / Night / 3D Headphones; virtual surround (HRTF), dialogue boost, night mode, volume levelling, bass boost, stereo width, balance, mono / swap, surround downmix, audio delay |
 | Tracks | Audio-track switching for multi-audio files, subtitle-track menu (embedded MKV/MP4 text tracks + subtitle files) |
 | Bookmarks & chapters | Chapters read from MKV/MP4, bookmarks per file (K), next/previous chapter, auto-generated "smart" chapters from scene changes |
@@ -48,6 +49,13 @@ The **Release** GitHub Action builds the installer and portable exe on Windows a
 | Video | Fullscreen with auto-hiding controls, seek-bar thumbnail preview, aspect ratio (fit/fill/crop/16:9/4:3/21:9/1:1), zoom, rotate, mirror/flip, brightness/contrast/saturation/hue/sepia/blur, snapshot (saved to `Pictures\NovaPlayer`), picture-in-picture, always on top |
 | Subtitles | `.srt` / `.vtt` (UTF-8, UTF-16, Windows-1252), embedded text subtitles in MKV/MP4, auto-loads matching subtitle files (`Movie.en.srt`, `Subs/`), drag & drop, delay ±50 ms (G/H), size |
 | Info | Media information panel (resolution, fps, buffer, subtitle, EQ…), keyboard shortcut sheet (F1) |
+
+## Make a funny voiceover
+
+1. Click **Voice Tuner** on the welcome screen or open **Audio → Voice Tuner** (`Ctrl+Shift+V`). If a local audio file is already playing, it pauses and loads into the tuner.
+2. Choose or drop a recording (WAV, MP3, M4A, AAC, FLAC, Ogg, Opus or WebM; up to 5 minutes and 64 MB).
+3. Press Play and try **Chipmunk**, **Giant**, **Robot**, **Alien** or **Echo**. Compare with **Original**, or adjust the sliders. Pitch changes by up to an octave in either direction without speeding up or slowing down the clip.
+4. Click **Save WAV** and choose a new filename. Processing stays on your computer. The preview and export use the same 44.1 kHz, 16-bit mono WAV. Player volume, EQ and sound modes are not applied to the saved file.
 
 ## Keyboard shortcuts (VLC-compatible)
 
@@ -66,6 +74,7 @@ The **Release** GitHub Action builds the installer and portable exe on Windows a
 | K | Add bookmark | Shift+N / Shift+P | Next / previous chapter |
 | Ctrl+B | Media library | Ctrl+K | Bookmarks & chapters |
 | Ctrl+Shift+E | Audio effects | Ctrl+Shift+T | Track menu |
+| Ctrl+Shift+V | Voice Tuner | | |
 | Ctrl+O / Ctrl+F / Ctrl+N | Open file / folder / network | Ctrl+L / E / J / I | Playlist / equalizer / effects / info |
 
 ## How it works
@@ -80,6 +89,8 @@ The **Release** GitHub Action builds the installer and portable exe on Windows a
 Playback uses Chromium's decoders: MP4/M4V/MOV (H.264, H.265 where the OS provides it, AV1), WebM/MKV (VP8/VP9/AV1, H.264 in MKV), MP3, AAC/M4A, WAV, FLAC, Ogg/Opus, and HLS streams. Files needing codecs Chromium doesn't ship (e.g. old AVI/DivX, WMV, AC-3/DTS audio) show an "Unsupported format/codec" message and the playlist moves on. VLC bundles its own decoders (libavcodec) for those.
 
 ## Tests
+
+Run `npx electron test/voice-tuner.js` for the self-contained voice tuner test (generated tone, presets, preview, export and overwrite protection).
 
 ```powershell
 npx electron test/smoke.js "C:\path\video.mp4" "C:\path\audio.mp3"

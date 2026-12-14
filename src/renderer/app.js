@@ -291,6 +291,8 @@
   }
   function applyVolume() {
     const v = settings.muted ? 0 : settings.volume;
+    const preview = $('#voice-preview');
+    if (preview) preview.volume = Math.min(1, v);
     if (actx) { video.volume = 1; gainNode.gain.value = v; } else video.volume = Math.min(1, v);
     const pct = Math.round(settings.volume * 100);
     const slider = $('#volume');
@@ -830,16 +832,22 @@
   }
 
   // ---------- panels ----------
+  let activeModal;
   function openModal(title, build) {
+    closeModal();
     $('#modal-title').textContent = title;
     const body = $('#modal-body');
-    body.innerHTML = '';
-    build(body);
+    activeModal = build(body);
     $('#modal').classList.remove('hidden');
     const first = body.querySelector('input[type=text]');
     if (first) setTimeout(() => first.focus(), 30);
   }
-  function closeModal() { $('#modal').classList.add('hidden'); }
+  function closeModal() {
+    activeModal?.dispose();
+    activeModal = null;
+    $('#modal-body').replaceChildren();
+    $('#modal').classList.add('hidden');
+  }
   const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); kids.forEach((k) => e.append(k)); return e; };
 
   function panel(name) {
@@ -856,6 +864,14 @@
     if (name === 'jump') return openModal('Jump to Time', buildJump);
     if (name === 'marks') return openModal('Bookmarks & Chapters', buildMarks);
     if (name === 'afx') return openModal('Audio Effects', buildAfx);
+    if (name === 'voice') {
+      video.pause();
+      const src = playlist[current]?.src;
+      return openModal('Voice Tuner', (body) => window.buildVoiceTuner(body, {
+        el, baseName, toSrc, waitEvent, currentFile: src && !isUrl(src) ? src : null,
+        volume: settings.muted ? 0 : Math.min(1, settings.volume)
+      }));
+    }
   }
 
   function buildAfx(body) {
@@ -904,7 +920,10 @@
         select('channels', 'Channels', [['stereo', 'Stereo'], ['mono', 'Mono'], ['swap', 'Swap left / right']])
       ]),
       el('p', { className: 'muted', textContent: 'Audio delay only helps when the sound is ahead of the picture. Double-click a slider to reset it. Dolby Digital / DTS tracks cannot be decoded by this player.' }),
-      el('div', { className: 'row' }, [el('button', { className: 'btn', textContent: 'Reset all', onclick: () => { setAfx({ ...AFX_DEFAULTS }, true); refresh(); } })]),
+      el('div', { className: 'row' }, [
+        el('button', { className: 'btn', textContent: 'Voice Tuner...', onclick: () => panel('voice') }),
+        el('button', { className: 'btn', textContent: 'Reset all', onclick: () => { setAfx({ ...AFX_DEFAULTS }, true); refresh(); } })
+      ]),
       actx ? '' : el('p', { textContent: 'Audio processing starts when media is playing.', style: 'color:#ff7b7b' })
     );
   }
@@ -1023,6 +1042,7 @@
 
   function buildHelp(body) {
     const keys = [
+      ['Ctrl + Shift + V', 'Voice Tuner'],
       ['Space', 'Play / Pause'], ['S', 'Stop'], ['N / P', 'Next / Previous'], ['← / →', 'Seek 10 s'], ['Shift + ← / →', 'Seek 3 s'], ['Ctrl + ← / →', 'Seek 1 min'],
       ['0 – 9', 'Jump to 0–90 %'], ['Home / End', 'Start / End'], ['E', 'Next frame'], ['[ / ] / =', 'Slower / Faster / Normal'], ['↑ / ↓, wheel', 'Volume (up to 200 %)'], ['M', 'Mute'], ['Shift + M', 'Next sound mode'], ['Ctrl + Shift + E', 'Audio effects'],
       ['F, double-click', 'Fullscreen'], ['Esc', 'Exit fullscreen'], ['A', 'Aspect ratio'], ['Z', 'Zoom'], ['Ctrl + R', 'Rotate'], ['B', 'A-B loop'], ['L', 'Repeat off/all/one'], ['R', 'Shuffle'],
@@ -1181,6 +1201,7 @@
   $('#w-open').onclick = () => nova.openFiles();
   $('#w-folder').onclick = () => nova.openFolder();
   $('#w-net').onclick = () => panel('network');
+  $('#w-voice').onclick = () => panel('voice');
   $('#modal-close').onclick = closeModal;
   $('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
   $('#pl-add').onclick = () => nova.openFiles();
@@ -1198,13 +1219,14 @@
     if (!isFileDrag(e)) return;
     e.preventDefault(); dragDepth = 0; $('#drop').classList.add('hidden');
     const paths = [...e.dataTransfer.files].map((f) => nova.pathForFile(f)).filter(Boolean);
+    if (activeModal?.drop) return activeModal.drop(paths[0]);
     const onlySubs = paths.length && paths.every((p) => SUB_RE.test(p));
     if (onlySubs) { if (current >= 0) loadSubtitleFile(paths[0]); else osd('Open a video first'); return; }
     if (paths.length) addPaths(paths, true);
   });
 
   // ---------- media element events ----------
-  video.addEventListener('play', () => { updatePlayIcon(); wake(); });
+  video.addEventListener('play', () => { $('#voice-preview')?.pause(); updatePlayIcon(); wake(); });
   video.addEventListener('pause', () => { updatePlayIcon(); document.body.classList.remove('idle'); savePosition(true); });
   video.addEventListener('loadedmetadata', () => {
     const audioOnly = !video.videoWidth;
