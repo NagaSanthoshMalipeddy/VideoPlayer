@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' nova:; script-src 'self' nova:; style-src 'self' 'unsafe-inline'; img-src 'self' nova: data: blob: http: https:; media-src 'self' nova: blob: data: http: https:; connect-src 'self' nova: http: https: blob:; worker-src blob: 'self'" />
+  <title>NovaPlayer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-5v8l5-4z"/></symbol>
+    <symbol id="i-eq" viewBox="0 0 24 24"><path d="M5 20v-6H3v-2h6v2H7v6zm0-10V4h2v6zm6 10V10H9V8h6v2h-2v10zm0-14V4h2v2zm6 14v-2h-2v-2h6v2h-2v2zm0-6V4h2v10z"/></symbol>
+    <symbol id="i-fx" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 16V5a7 7 0 0 1 0 14z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2H20v-5.5l-2 2z"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M16.5 12A4.5 4.5 0 0 0 14 8v2.2l2.5 2.5V12zM19 12a7 7 0 0 1-.6 2.8l1.5 1.5A9 9 0 0 0 14 3.2v2.1A7 7 0 0 1 19 12zM4.3 3 3 4.3 7.7 9H3v6h4l5 5v-6.7l4.3 4.3a7 7 0 0 1-2.3 1.2v2.1a9 9 0 0 0 3.7-1.8l2 2 1.3-1.3-9-9zM12 4 9.9 6.1 12 8.2z"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+    <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></symbol>
+    <symbol id="i-sub" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM4 12h4v2H4zm10 6H4v-2h10zm6 0h-4v-2h4zm0-4H10v-2h10z"/></symbol>
+    <symbol id="i-cone" viewBox="0 0 64 64"><path fill="#ff8800" d="M26 6h12l4 14H22z"/><path fill="#fff" d="M22 20h20l3 10H19z"/><path fill="#ff8800" d="M19 30h26l4 14H15z"/><path fill="#fff" d="M15 44h34l2 6H13z"/><rect fill="#ff8800" x="6" y="50" width="52" height="8" rx="3"/></symbol>
+  </svg>
+
+  <div id="app">
+    <main id="stage">
+      <video id="video" preload="metadata" playsinline></video>
+      <canvas id="viz"></canvas>
+      <div id="audio-art" class="hidden"><svg><use href="#i-cone"/></svg><div id="audio-title"></div></div>
+      <div id="subs"></div>
+      <div id="osd"></div>
+      <div id="osd-center"></div>
+      <div id="welcome">
+        <svg class="logo"><use href="#i-cone"/></svg>
+        <h1>NovaPlayer</h1>
+        <p>Drop media files or folders here, or</p>
+        <div class="welcome-actions">
+          <button id="w-open">Open File</button>
+          <button id="w-folder">Open Folder</button>
+          <button id="w-net">Network Stream</button>
+          <button id="w-lib">Media Library</button>
+        </div>
+        <div id="recent"></div>
+      </div>
+      <div id="drop" class="hidden"><div>Drop to play</div></div>
+    </main>
+
+    <aside id="playlist" class="hidden">
+      <header>
+        <span>Playlist <small id="pl-count"></small></span>
+        <div>
+          <button id="pl-add" title="Add files">＋</button>
+          <button id="pl-sort" title="Sort by name">A↓</button>
+          <button id="pl-clear" title="Clear">🗑</button>
+        </div>
+      </header>
+      <input id="pl-search" placeholder="Search playlist..." />
+      <ol id="pl-items"></ol>
+    </aside>
+
+    <footer id="controls">
+      <div id="seek">
+        <div id="seek-track">
+          <div id="seek-buffer"></div>
+          <div id="seek-fill"></div>
+          <div id="ab-range" class="hidden"></div>
+          <div id="seek-marks"></div>
+          <div id="seek-thumb"></div>
+        </div>
+        <div id="seek-tip" class="hidden"><canvas id="seek-preview" class="hidden" width="192" height="108"></canvas><div id="seek-chap"></div><span id="seek-time"></span></div>
+      </div>
+      <div id="bar">
+        <div class="group">
+          <button id="b-play" class="big" title="Play/Pause (Space)"><svg><use href="#i-play"/></svg></button>
+          <button id="b-prev" title="Previous (P)"><svg><use href="#i-prev"/></svg></button>
+          <button id="b-stop" title="Stop (S)"><svg><use href="#i-stop"/></svg></button>
+          <button id="b-next" title="Next (N)"><svg><use href="#i-next"/></svg></button>
+          <span class="sep"></span>
+          <button id="b-full" title="Fullscreen (F)"><svg><use href="#i-full"/></svg></button>
+          <button id="b-list" title="Playlist (Ctrl+L)"><svg><use href="#i-list"/></svg></button>
+          <button id="b-eq" title="Equalizer (Ctrl+E)"><svg><use href="#i-eq"/></svg></button>
+          <button id="b-fx" title="Video effects (Ctrl+J)"><svg><use href="#i-fx"/></svg></button>
+          <button id="b-sub" title="Audio & subtitle tracks (V)"><svg><use href="#i-sub"/></svg></button>
+          <button id="b-mark" title="Bookmarks & chapters (Ctrl+K)"><svg><use href="#i-mark"/></svg></button>
+          <button id="b-lib" title="Media library (Ctrl+B)"><svg><use href="#i-lib"/></svg></button>
+          <button id="b-snap" title="Snapshot (Shift+S)"><svg><use href="#i-cam"/></svg></button>
+          <button id="b-repeat" title="Repeat (L)"><svg><use href="#i-repeat"/></svg><b id="repeat-one" class="hidden">1</b></button>
+          <button id="b-shuffle" title="Shuffle (R)"><svg><use href="#i-shuffle"/></svg></button>
+        </div>
+        <div class="group grow"><span id="now-title"></span></div>
+        <div class="group">
+          <span id="time">--:-- / --:--</span>
+          <button id="b-sound" class="text" title="Sound mode: click to change, right-click for audio effects (Shift+M)">Standard</button>
+          <button id="b-speed" class="text" title="Playback speed ([ ] =)">1.00x</button>
+          <button id="b-mute" title="Mute (M)"><svg><use href="#i-vol"/></svg></button>
+          <input id="volume" type="range" min="0" max="200" value="100" title="Volume" />
+          <span id="vol-label">100%</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="tracks-pop" class="hidden"></div>
+
+  <div id="library" class="hidden">
+    <header>
+      <h2>Library</h2>
+      <nav id="lib-tabs">
+        <button data-tab="home">Home</button>
+        <button data-tab="movies">Movies</button>
+        <button data-tab="shows">TV Shows</button>
+        <button data-tab="music">Music</button>
+        <button data-tab="folders">Folders</button>
+      </nav>
+      <input id="lib-search" placeholder="Search library..." />
+      <button id="lib-close" title="Close (Esc)">✕</button>
+    </header>
+    <div id="lib-body"></div>
+  </div>
+
+  <div id="modal" class="hidden">
+    <div class="sheet">
+      <header><h2 id="modal-title"></h2><button id="modal-close">✕</button></header>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="vendor/hls.min.js"></script>
+  <script src="subtitles.js"></script>
+  <script src="app.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "name": "novaplayer",
+  "productName": "NovaPlayer",
+  "version": "1.0.0",
+  "description": "NovaPlayer - a VLC-style desktop media player built with Electron",
+  "author": "Naga Santhosh Malipeddy",
+  "homepage": "https://github.com/NagaSanthoshMalipeddy/VideoPlayer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NagaSanthoshMalipeddy/VideoPlayer.git"
+  },
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "hls.js": "1.7.4"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.nagasanthoshmalipeddy.novaplayer",
+    "productName": "NovaPlayer",
+    "copyright": "Copyright © 2026 Naga Santhosh Malipeddy",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NovaPlayer",
+      "artifactName": "NovaPlayer-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "NovaPlayer-Portable-${version}.${ext}"
+    },
+    "fileAssociations": [
+      { "ext": ["mp4", "m4v", "mkv", "webm", "mov", "avi", "ts", "m2ts", "mpg", "mpeg", "wmv", "flv", "3gp", "ogv"], "name": "Video", "description": "Video file", "role": "Viewer" },
+      { "ext": ["mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus", "wma", "aiff", "aif"], "name": "Audio", "description": "Audio file", "role": "Viewer" },
+      { "ext": ["m3u"], "name": "Playlist", "description": "M3U playlist", "role": "Viewer" }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "NagaSanthoshMalipeddy",
+        "repo": "VideoPlayer",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
