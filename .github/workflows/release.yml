@@ -18,7 +18,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build installer and publish to GitHub Releases
-        run: npx electron-builder --win --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build installer and portable exe
+        run: npx electron-builder --win --publish never
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: NovaPlayer ${{ github.ref_name }}
+          fail_on_unmatched_files: true
+          files: |
+            dist/NovaPlayer-Setup-*.exe
+            dist/NovaPlayer-Portable-*.exe
+            dist/*.blockmap
+            dist/latest.yml

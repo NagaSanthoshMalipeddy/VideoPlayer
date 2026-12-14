@@ -1,7 +1,7 @@
 {
   "name": "novaplayer",
   "productName": "NovaPlayer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "NovaPlayer - a VLC-style desktop media player built with Electron",
   "author": "Naga Santhosh Malipeddy",
   "homepage": "https://github.com/NagaSanthoshMalipeddy/VideoPlayer",
@@ -38,8 +38,18 @@
     "win": {
       "icon": "build/icon.png",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -55,9 +65,53 @@
       "artifactName": "NovaPlayer-Portable-${version}.${ext}"
     },
     "fileAssociations": [
-      { "ext": ["mp4", "m4v", "mkv", "webm", "mov", "avi", "ts", "m2ts", "mpg", "mpeg", "wmv", "flv", "3gp", "ogv"], "name": "Video", "description": "Video file", "role": "Viewer" },
-      { "ext": ["mp3", "m4a", "aac", "wav", "flac", "ogg", "oga", "opus", "wma", "aiff", "aif"], "name": "Audio", "description": "Audio file", "role": "Viewer" },
-      { "ext": ["m3u"], "name": "Playlist", "description": "M3U playlist", "role": "Viewer" }
+      {
+        "ext": [
+          "mp4",
+          "m4v",
+          "mkv",
+          "webm",
+          "mov",
+          "avi",
+          "ts",
+          "m2ts",
+          "mpg",
+          "mpeg",
+          "wmv",
+          "flv",
+          "3gp",
+          "ogv"
+        ],
+        "name": "Video",
+        "description": "Video file",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "mp3",
+          "m4a",
+          "aac",
+          "wav",
+          "flac",
+          "ogg",
+          "oga",
+          "opus",
+          "wma",
+          "aiff",
+          "aif"
+        ],
+        "name": "Audio",
+        "description": "Audio file",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "m3u"
+        ],
+        "name": "Playlist",
+        "description": "M3U playlist",
+        "role": "Viewer"
+      }
     ],
     "publish": [
       {
